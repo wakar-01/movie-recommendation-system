@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Recommender</title>
+  <style>
+    :root {
+      --bg-page: #0b0e17;
+      --bg-card: #121726;
+      --bg-input: #0e1320;
+      --border-subtle: #20283d;
+      --text-primary: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 40px 16px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .search-form {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 1rem;
+      color: var(--text-primary);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-recommend {
+      padding: 12px 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-recommend:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .rec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rec-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .rec-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .rec-number {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background-color: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rec-poster {
+      width: 56px;
+      height: 84px;
+      object-fit: cover;
+      border-radius: 6px;
+      background-color: #1e2538;
+      flex-shrink: 0;
+    }
+
+    .rec-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .empty-state {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      padding: 16px 0;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .card {
+      flex: 1;
+      min-width: 0;
+      max-width: 180px;
+      text-align: center;
+    }
+
+    .card img {
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    .error {
+      color: #f87171;
+      font-size: 0.95rem;
+      padding: 8px 0 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container" id="app-container">
+    <h1 id="page-title">Movie Recommender</h1>
+    <p class="subtitle" id="page-subtitle">Enter a movie you like to get similar recommendations.</p>
+
+    <form class="search-form" id="recommend-form" method="POST" action="/">
+      <input type="text" id="movie-input" name="movie" class="search-input"
+        placeholder="Enter a movie title (e.g., Avatar)..." value="{{ query_movie or '' }}" required />
+      <button type="submit" id="recommend-btn" class="btn-recommend">Recommend</button>
+    </form>
+    {% if error %}
+    <p class="error" id="error-message">{{ error }}</p>
+    {% endif %}
+
+    {% if results %}
+    <section id="recommendations-section">
+      <div class="section-label" id="recommendations-heading">Recommended For You</div>
+      <div class="rec-list" id="recommendations-list">
+        <div class="row">
+          {% for name, poster in results %}
+          <div class="card">
+            {% if poster %}
+            <img src="{{ poster }}" width="150" alt="{{ name }}">
+            {% endif %}
+            <p>{{ name }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% elif results is not none %}
+    <p class="empty-state" id="empty-results">No recommendations found. Try another movie title.</p>
+    {% endif %}
+  </main>
+
+  <script>
+    // Clicking a recommended card fills the input with that movie's title and submits
+    document.querySelectorAll(".rec-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const title = card.dataset.movieTitle;
+        const input = document.getElementById("movie-input");
+        const form = document.getElementById("recommend-form");
+        if (title && input && form) {
+          input.value = title;
+          form.submit();
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
